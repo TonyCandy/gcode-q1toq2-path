@@ -13,20 +13,23 @@ CNC 数控程序批量转换工具。用于将 CNC 程序（`.cnc` / `.nc`）按
 ├── app.ico                            # 程序图标
 ├── build.bat                          # 一键打包脚本（PyInstaller onefile）
 ├── 北机子bath转南机子.spec            # PyInstaller 打包配置
-├── dist/
-│   └── 北机子bath转南机子.exe         # 打包后的可执行程序（交付产物，保留）
-└── build/                            # PyInstaller 打包中间产物目录（可删除，重建时自动生成）
-    └── 北机子bath转南机子/
+└── dist/
+    └── 北机子bath转南机子.exe         # 打包后的可执行程序（交付产物）
 ```
+
+> `build\` 为 PyInstaller 打包中间产物目录，执行 `build.bat` 时自动生成，不入仓库。
 
 ## 源码说明
 
 | 文件 | 作用 |
 | --- | --- |
 | [gui_main.py](gui_main.py) | GUI 主程序：选择文件所在文件夹，批量转换 `.cnc` / `.nc` 文件，实时显示转换日志，转换完成后弹出成功/失败统计 |
-| [batch_convert_cnc.py](batch_convert_cnc.py) | 核心转换逻辑：按模态续效逻辑转换坐标，并含命令行批量转换入口 `batch_convert()` |
+| [batch_convert_cnc.py](batch_convert_cnc.py) | 核心转换逻辑：按模态续效逻辑转换坐标（变换公式 `Xn = -(Yb - 0), Yn = Xb`），并含命令行批量转换入口 `batch_convert()` |
 
-`gui_main.py` 仅引用 `batch_convert_cnc.py` 的转换函数，不依赖两个旧版脚本。
+打包链路：`北机子bath转南机子.spec` → 入口 `gui_main.py` → `from batch_convert_cnc import convert_cnc_modal`。
+因此最终 exe 使用的转换算法就是 `batch_convert_cnc.py`，`gui_main.py` 不依赖两个旧版脚本。
+
+与两个旧版脚本的差异：`convert_cnc差点.py` 使用偏移公式 `Xn = -(Yb - 0.5447)`；`convert_cnc精度万分之三.py` 的公式与 `batch_convert_cnc.py` 相同（`Xn = -(Yb - 0)`），但仅为独立运行脚本，未被任何代码引用。
 
 ## 构建与运行
 
@@ -58,6 +61,7 @@ dist\北机子bath转南机子.exe
 
 1. **`convert_cnc差点.py`** — 旧版转换脚本，已被 `batch_convert_cnc.py` 核心转换逻辑取代，全项目无引用。
 2. **`convert_cnc精度万分之三.py`** — 旧版转换脚本，已被 `batch_convert_cnc.py` 核心转换逻辑取代，全项目无引用。
-3. **`build\北机子bath转南机子\`** — PyInstaller 打包中间产物目录（含 Analysis、PYZ、localpycs 等），属于打包残留，执行 `build.bat` 会自动重新生成，可整体删除。
+
+> `build\` 目录中的 PyInstaller 中间产物（Analysis、PYZ、localpycs 等）已删除；执行 `build.bat` 时会自动重新生成，无需保留或提交。
 
 > 保留：`dist\北机子bath转南机子.exe`（打包交付产物）、`build.bat`、`北机子bath转南机子.spec`、`app.ico`。
